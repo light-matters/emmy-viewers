@@ -1022,6 +1022,8 @@
          color 0xffffff
          shaded? true}
     :as opts}]
+
+  (js/console.log "DEBUG: Surface2D color-fn?" (boolean color-fn))
   [:<>
    [mb/Area
     (cond->
@@ -1049,7 +1051,6 @@
       :lineX false
       :lineY false
       :opacity opacity
-      :color color
       :zIndex z-index
       :zBias z-bias
       :zOrder z-order}
@@ -1110,6 +1111,7 @@
   - `:grid-color`: color of the grid lines. Defaults to a darkened version of
     `:color`."
   [opts]
+  (js/console.log (str opts))
   [Surface2D
    (cs/rename-keys opts {:f :expr
                          :u :u-range

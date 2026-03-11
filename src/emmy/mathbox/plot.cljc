@@ -1,4 +1,5 @@
 (ns emmy.mathbox.plot
+  ;; Comment to distinguish this file
   "Server-side rendering functions for the components declared in the
   [`emmy.mathbox.components.plot`](https://cljdoc.org/d/org.mentat/emmy-viewers/CURRENT/api/emmy.mathbox.components.plot)
   namespace."
@@ -495,10 +496,10 @@
     `:color`."
   [opts]
   (let [[f-bind opts] (mc/compile-3d opts :f 2)
-        [[color-bind opts] (mc/compile-3d opts :color-fn 2)]]
+        [color-bind opts2] (mc/compile-3d opts :color-fn 2)]
     (-> (c/wrap [f-bind color-bind]
                 ['emmy.mathbox.components.plot/ParametricSurface
-                          (dissoc opts :simplify?)])
+                 (dissoc opts2 :simplify?)])
         (ev/fragment scene))))
 (defn polar-surface
   "Returns a fragment that plots a polar surface defined by `:f` into the scene
