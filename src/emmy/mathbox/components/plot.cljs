@@ -1012,7 +1012,7 @@
   [{:keys [expr
            u-range v-range u-samples v-samples
            shaded?
-           opacity color z-order z-index z-bias]
+           opacity color color-fn z-order z-index z-bias]
     :or {u-samples 64
          v-samples 64
          z-order 25
@@ -1025,24 +1025,37 @@
   [:<>
    [mb/Area
     (cond->
-        {:live false
-         :items 1
-         :channels 3
-         :width u-samples
-         :height v-samples
-         :expr expr}
+     {:live false
+      :items 1
+      :channels 3
+      :width u-samples
+      :height v-samples
+      :expr expr}
       u-range (assoc :rangeX u-range)
       v-range (assoc :rangeY v-range))]
+   (when color-fn
+     [mb/Area (cond-> {:live false
+                       :items 1
+                       :channels 3
+                       :width u-samples
+                       :height v-samples
+                       :expr color-fn}
+                u-range (assoc :rangeX u-range)
+                v-range (assoc :rangeY v-range))])
    [mb/Surface
-    {:shaded shaded?
-     :width 1
-     :lineX false
-     :lineY false
-     :opacity opacity
-     :color color
-     :zIndex z-index
-     :zBias z-bias
-     :zOrder z-order}]
+    (cond->
+     {:shaded shaded?
+      :width 1
+      :lineX false
+      :lineY false
+      :opacity opacity
+      :color color
+      :zIndex z-index
+      :zBias z-bias
+      :zOrder z-order}
+      color-fn (assoc :points "<<" :colors "<")
+      (not color-fn) (assoc :color color))]
+
    [SurfaceGrid
     (assoc opts
            :z-order z-order
@@ -1153,9 +1166,9 @@
   [_]
   (let [in #js [0 0]]
     (fn [{:keys [z r-range theta-range]
-         :or {r-range     [0 3]
-              theta-range [0 (* 2 Math/PI)]}
-         :as opts}]
+          :or {r-range     [0 3]
+               theta-range [0 (* 2 Math/PI)]}
+          :as opts}]
       (let [expr (fn [emit r theta _i _j _time]
                    (aset in 0 r)
                    (aset in 1 theta)
