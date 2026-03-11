@@ -494,11 +494,12 @@
   - `:grid-color`: color of the grid lines. Defaults to a darkened version of
     `:color`."
   [opts]
-  (let [[f-bind opts] (mc/compile-3d opts :f 2)]
-    (-> (c/wrap [f-bind] ['emmy.mathbox.components.plot/ParametricSurface
+  (let [[f-bind opts] (mc/compile-3d opts :f 2)
+        [[color-bind opts] (mc/compile-3d opts :color-fn 2)]]
+    (-> (c/wrap [f-bind color-bind]
+                ['emmy.mathbox.components.plot/ParametricSurface
                           (dissoc opts :simplify?)])
         (ev/fragment scene))))
-
 (defn polar-surface
   "Returns a fragment that plots a polar surface defined by `:f` into the scene
   along the area specified by `:r-range` and `:theta-range`.
